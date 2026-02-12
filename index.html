@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Рефинансирование — Чек-лист</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%); }
+    .checkbox:checked + span { text-decoration: line-through; color: #64748b; }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-6">
+  <div class="max-w-4xl mx-auto">
+    
+    <div class="mb-6 bg-slate-800/50 backdrop-blur rounded-2xl p-6 border border-slate-700">
+      <h1 class="text-2xl font-bold text-white mb-4">📋 Рефинансирование. Готовый объект</h1>
+      <div class="flex items-center gap-4">
+        <div class="flex-1 bg-slate-700 rounded-full h-3 overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <span id="progress-text" class="text-white font-semibold min-w-[80px]">0/0 (0%)</span>
+      </div>
+    </div>
+
+    <div id="sections"></div>
+
+    <div class="mt-6 bg-amber-500/10 border border-amber-500/30 rounded-xl p-4">
+      <div class="flex items-start gap-3">
+        <span class="text-amber-400 text-xl">ℹ️</span>
+        <div>
+          <h3 class="text-amber-400 font-semibold mb-2">Передача документов юристам</h3>
+          <p class="text-slate-300 text-sm mb-2">Все документы передавать в конверте с указанием <strong>ФИО заёмщика</strong> и <strong>номера тикета LONGLOAN</strong>.</p>
+          <div class="text-sm text-slate-400 space-y-1">
+            <p><strong class="text-slate-300">Все ЮЛ, кроме Такси:</strong> Москва, ул. Тимура Фрунзе, д. 11 корп. 2, БЦ Мамонтов, 3 этаж</p>
+            <p><strong class="text-slate-300">ЮЛ группы Такси:</strong> Москва, 1-й Красногвардейский пр., 21, стр. 1, БЦ Око</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const data = [
+  { title: "1. Документы заёмщика", icon: "📄", items: [
+    { id: "1.1", name: "Паспорт", format: "Скан", checks: [
+      { id: "1.1a", text: "Главный разворот" },
+      { id: "1.1b", text: "Разворот с регистрацией" },
+      { id: "1.1c", text: "Разворот с семейным положением" }
+    ]},
+    { id: "1.2", name: "Нотариальное согласие супруга(и)", format: "Бумажный носитель", 
+      requirements: ["Изготавливается по форме Яндекса", "В согласии указывается юр.лицо-работодатель заёмщика по основному месту работы"],
+      checks: [
+        { id: "1.2a", text: "Оригинал для Росреестра (остаётся у заёмщика)" },
+        { id: "1.2b", text: "Нотариальная копия для Яндекса передана юристам" },
+        { id: "1.2c", text: "На конверте указаны ФИО и номер тикета LONGLOAN" }
+    ]}
+  ]},
+  { title: "2. Документы на рефинансируемый объект", icon: "🏠", items: [
+    { id: "2.1", name: "Выписка из ЕГРН (с документами-основаниями)", format: "Электронная с ЭЦП",
+      requirements: ["Должны быть указаны документы основания права собственности"],
+      checks: [{ id: "2.1a", text: "Выписка получена" }]},
+    { id: "2.2", name: "Выписка из ЕГРН (актуальная)", format: "Электронная с ЭЦП",
+      requirements: ["Дата изготовления не старше 14 дней", "Заказать на сайте Росреестра"],
+      checks: [{ id: "2.2a", text: "Выписка получена" }]},
+    { id: "2.3", name: "Документы основания права собственности", format: "Скан",
+      requirements: ["Все документы, указанные в выписке ЕГРН из п. 2.1"],
+      checks: [{ id: "2.3a", text: "Документы предоставлены" }]},
+    { id: "2.4", name: "Отчёт оценщика", format: "Скан",
+      requirements: ["Дата изготовления не старше 5 месяцев", "Должны быть подписи и печати оценщика", "Информация о перепланировках и возможности узаконивания", "Информация о планах сноса дома", "Оценщик аккредитован Сбербанком"],
+      checks: [{ id: "2.4a", text: "Отчёт получен" }]},
+    { id: "2.5", name: "Рефинансируемый кредитный договор / Договор займа", format: "Скан",
+      checks: [{ id: "2.5a", text: "Кредитный договор / Договор займа" }, { id: "2.5b", text: "Все дополнительные соглашения" }]},
+    { id: "2.6", name: "Справка о текущем размере задолженности", format: "Скан",
+      requirements: ["Дата изготовления не старше 1 месяца"],
+      checks: [{ id: "2.6a", text: "Справка получена" }]}
+  ]},
+  { title: "3. Документы на залоговый объект", subtitle: "Если отличается от рефинансируемого", icon: "🏢", items: [
+    { id: "3.1", name: "Выписка из ЕГРН (с документами-основаниями)", format: "Электронная с ЭЦП",
+      requirements: ["Должны быть указаны документы основания права собственности"],
+      checks: [{ id: "3.1a", text: "Выписка получена" }]},
+    { id: "3.2", name: "Выписка из ЕГРН (актуальная)", format: "Электронная с ЭЦП",
+      requirements: ["Дата изготовления не старше 14 дней", "Заказать на сайте Росреестра"],
+      checks: [{ id: "3.2a", text: "Выписка получена" }]},
+    { id: "3.3", name: "Документы основания права собственности", format: "Скан",
+      requirements: ["Все документы, указанные в выписке ЕГРН из п. 3.1"],
+      checks: [{ id: "3.3a", text: "Документы предоставлены" }]},
+    { id: "3.4", name: "Отчёт оценщика", format: "Скан",
+      requirements: ["Дата изготовления не старше 5 месяцев", "Должны быть подписи и печати оценщика", "Информация о перепланировках", "Информация о планах сноса дома", "Оценщик аккредитован Сбербанком"],
+      checks: [{ id: "3.4a", text: "Отчёт получен" }]},
+    { id: "3.5", name: "Выписка из домовой книги / ЕЖД", format: "Скан", optional: true,
+      requirements: ["Дата изготовления не старше 1 месяца", "Для апартаментов — справка УК об отсутствии задолженности"],
+      checks: [{ id: "3.5a", text: "Выписка из домовой книги" }, { id: "3.5b", text: "Копия финансово-лицевого счёта / ЕЖД" }]}
+  ]}
+];
+
+let state = JSON.parse(localStorage.getItem('checklist') || '{}');
+
+function save() { localStorage.setItem('checklist', JSON.stringify(state)); }
+
+function updateProgress() {
+  const all = data.flatMap(s => s.items.filter(i => !i.optional).flatMap(i => i.checks));
+  const done = all.filter(c => state[c.id]).length;
+  const pct = Math.round((done / all.length) * 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `${done}/${all.length} (${pct}%)`;
+}
+
+function render() {
+  const container = document.getElementById('sections');
+  container.innerHTML = data.map(section => `
+    <div class="mb-4 bg-slate-800/50 backdrop-blur rounded-2xl border border-slate-700 overflow-hidden">
+      <div class="bg-slate-700/50 px-5 py-4 flex items-center gap-3">
+        <div class="p-2 bg-emerald-500/20 rounded-lg text-xl">${section.icon}</div>
+        <div>
+          <h2 class="text-lg font-semibold text-white">${section.title}</h2>
+          ${section.subtitle ? `<p class="text-sm text-slate-400">${section.subtitle}</p>` : ''}
+        </div>
+      </div>
+      <div class="p-4 space-y-3">
+        ${section.items.map(item => `
+          <div class="rounded-xl p-4 border ${item.optional ? 'bg-slate-900/30 border-slate-700/30' : 'bg-slate-900/50 border-slate-700/50'}">
+            <div class="flex items-start justify-between mb-3 flex-wrap gap-2">
+              <div class="flex items-center flex-wrap gap-2">
+                <span class="text-emerald-400 font-mono text-sm">${item.id}</span>
+                <span class="text-white font-medium">${item.name}</span>
+                ${item.optional ? '<span class="text-xs bg-slate-600 text-slate-300 px-2 py-0.5 rounded-full">рекомендовано</span>' : ''}
+              </div>
+              <span class="text-xs px-2 py-1 rounded ${item.format.includes('Электронная') ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30' : 'bg-slate-700 text-slate-300'}">${item.format}</span>
+            </div>
+            ${item.requirements ? `
+              <div class="mb-3 bg-slate-800/50 rounded-lg p-3 border border-slate-700/50">
+                <ul class="space-y-1">
+                  ${item.requirements.map(r => `<li class="text-sm text-slate-400 flex items-start gap-2"><span class="text-slate-500 mt-1">•</span><span>${r}</span></li>`).join('')}
+                </ul>
+              </div>` : ''}
+            <div class="space-y-2">
+              ${item.checks.map(c => `
+                <label class="flex items-center gap-3 cursor-pointer group">
+                  <input type="checkbox" class="checkbox hidden" data-id="${c.id}" ${state[c.id] ? 'checked' : ''}>
+                  <div class="w-5 h-5 rounded border-2 flex items-center justify-center transition-all flex-shrink-0 ${state[c.id] ? 'bg-emerald-500 border-emerald-500' : 'border-slate-500 group-hover:border-emerald-400'}">
+                    ${state[c.id] ? '<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>' : ''}
+                  </div>
+                  <span class="text-sm transition-all ${state[c.id] ? 'text-slate-500 line-through' : 'text-slate-300'}">${c.text}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  document.querySelectorAll('.checkbox').forEach(cb => {
+    cb.addEventListener('change', e => {
+      state[e.target.dataset.id] = e.target.checked;
+      save();
+      render();
+      updateProgress();
+    });
+  });
+}
+
+render();
+updateProgress();
+</script>
+</body>
+</html>
